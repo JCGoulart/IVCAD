@@ -58,3 +58,24 @@ def test_cli_rejeita_entrada_inexistente():
     with pytest.raises(SystemExit) as exc:
         cli.main(["calcular", "/tmp/arquivo-que-nao-existe.parquet"])
     assert exc.value.code == 2
+
+
+def _schema_sem_coluna(coluna: str) -> pl.LazyFrame:
+    """LazyFrame com todas as colunas exigidas pelas dimensões, exceto `coluna`."""
+    cols = set(cli._COLUNAS_COMUNS)
+    for dim_cols in cli._COLUNAS_DIMENSOES.values():
+        cols |= set(dim_cols)
+    cols.discard(coluna)
+    return pl.DataFrame({c: [None] for c in sorted(cols)}).lazy()
+
+
+def test_cli_aceita_ch_sem_d_marc_sit_rua_quando_p_existe():
+    # Extrações do CECAD podem ter apenas p.marc_sit_rua (nível pessoa);
+    # ch.calcular() deriva d.marc_sit_rua por agregação da família.
+    cli._validar_colunas(_schema_sem_coluna("d.marc_sit_rua"))
+
+
+def test_cli_rejeita_ch_sem_marc_sit_rua():
+    with pytest.raises(SystemExit) as exc:
+        cli._validar_colunas(_schema_sem_coluna("p.marc_sit_rua"))
+    assert "CH" in str(exc.value)

@@ -130,7 +130,7 @@ def calcular(df: pl.DataFrame | pl.LazyFrame) -> pl.DataFrame:
     # Alguns extratos do CECAD não têm d.marc_sit_rua (apenas p.marc_sit_rua).
     # Nesse caso, derivamos: a família está em situação de rua se QUALQUER
     # membro estiver (marc_sit_rua == '1').
-    if "d.marc_sit_rua" not in lf.columns:
+    if "d.marc_sit_rua" not in lf.collect_schema().names():
         rua_por_familia = (
             lf.group_by("d.cod_familiar_fam")
             .agg(

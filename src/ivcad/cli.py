@@ -111,6 +111,10 @@ def _validar_colunas(lf: pl.LazyFrame) -> None:
                     faltantes.discard(coluna_prefixed)
                 elif coluna_legada in colunas_disponiveis:
                     faltantes.discard(coluna_prefixed)
+        # CH: d.marc_sit_rua (nível família) é opcional quando p.marc_sit_rua
+        # existe — ch.calcular() a deriva por agregação dos membros da família.
+        elif dim == "CH" and "d.marc_sit_rua" in faltantes and "p.marc_sit_rua" in colunas_disponiveis:
+            faltantes.discard("d.marc_sit_rua")
         if faltantes:
             raise SystemExit(
                 f"Colunas faltantes para a dimensão {dim}: "
