@@ -117,7 +117,7 @@ def _mapear_ano_serie(
 ) -> list[tuple[pl.Expr, int]]:
     """Gera regras (cond, anos) para cada entrada da tabela ano→anos."""
     return [
-        (base & (pl.col(col_ano) == str(ano)), val) for ano, val in tabela.items()
+        (base & (pl.col(col_ano).cast(pl.Utf8) == str(ano)), val) for ano, val in tabela.items()
     ]
 
 
@@ -126,13 +126,13 @@ def _expr_anos_estudo() -> pl.Expr:
     regras: list[tuple[pl.Expr, int]] = []
 
     idade = pl.col(IDADE)
-    frequenta = pl.col(IND_FREQUENTA_ESCOLA).is_in(("1", "2"))
-    nao_frequenta = pl.col(IND_FREQUENTA_ESCOLA).is_in(("3", "4"))
+    frequenta = pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(("1", "2"))
+    nao_frequenta = pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(("3", "4"))
 
     # ==================================================================
     # Passo 1 — zero-out (sempre vence)
     # ==================================================================
-    regras.append(((idade <= 4) | (pl.col(COD_SABE_LER_ESCREVER) == "2"), 0))
+    regras.append(((idade <= 4) | (pl.col(COD_SABE_LER_ESCREVER).cast(pl.Utf8) == "2"), 0))
 
     # ==================================================================
     # Passo 2 — frequenta escola atualmente
@@ -140,14 +140,14 @@ def _expr_anos_estudo() -> pl.Expr:
 
     # Educação infantil / alfabetização → 0
     regras.append(
-        (frequenta & pl.col(COD_CURSO_FREQUENTA).is_in(("1", "2", "3", "9", "12")), 0)
+        (frequenta & pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8).is_in(("1", "2", "3", "9", "12")), 0)
     )
     # EF 9 anos, 1º e 2º ano → 0
     regras.append(
         (
             frequenta
-            & (pl.col(COD_CURSO_FREQUENTA) == "5")
-            & pl.col(COD_ANO_SERIE_FREQUENTA).is_in(("1", "2")),
+            & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "5")
+            & pl.col(COD_ANO_SERIE_FREQUENTA).cast(pl.Utf8).is_in(("1", "2")),
             0,
         )
     )
@@ -155,7 +155,7 @@ def _expr_anos_estudo() -> pl.Expr:
     # EF 8 anos (curso='4')
     regras.extend(
         _mapear_ano_serie(
-            frequenta & (pl.col(COD_CURSO_FREQUENTA) == "4"),
+            frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "4"),
             COD_ANO_SERIE_FREQUENTA,
             {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7},
         )
@@ -164,7 +164,7 @@ def _expr_anos_estudo() -> pl.Expr:
     # EF Especial (curso='6') — mesma tabela do EF 8 anos
     regras.extend(
         _mapear_ano_serie(
-            frequenta & (pl.col(COD_CURSO_FREQUENTA) == "6"),
+            frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "6"),
             COD_ANO_SERIE_FREQUENTA,
             {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7},
         )
@@ -173,7 +173,7 @@ def _expr_anos_estudo() -> pl.Expr:
     # EF 9 anos (curso='5'), anos 3 a 9
     regras.extend(
         _mapear_ano_serie(
-            frequenta & (pl.col(COD_CURSO_FREQUENTA) == "5"),
+            frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "5"),
             COD_ANO_SERIE_FREQUENTA,
             {3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7},
         )
@@ -182,7 +182,7 @@ def _expr_anos_estudo() -> pl.Expr:
     # Ensino Médio regular (curso='7')
     regras.extend(
         _mapear_ano_serie(
-            frequenta & (pl.col(COD_CURSO_FREQUENTA) == "7"),
+            frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "7"),
             COD_ANO_SERIE_FREQUENTA,
             {1: 8, 2: 9, 3: 10, 4: 10},
         )
@@ -191,20 +191,20 @@ def _expr_anos_estudo() -> pl.Expr:
     # Ensino Médio especial (curso='8')
     regras.extend(
         _mapear_ano_serie(
-            frequenta & (pl.col(COD_CURSO_FREQUENTA) == "8"),
+            frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "8"),
             COD_ANO_SERIE_FREQUENTA,
             {1: 8, 2: 9, 3: 10, 4: 10},
         )
     )
 
     # EM EJA (curso='11') → 8
-    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA) == "11"), 8))
+    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "11"), 8))
 
     # Pré-vestibular (curso='14') → 11
-    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA) == "14"), 11))
+    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "14"), 11))
 
     # Superior (curso='13') → 13
-    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA) == "13"), 13))
+    regras.append((frequenta & (pl.col(COD_CURSO_FREQUENTA).cast(pl.Utf8) == "13"), 13))
 
     # ==================================================================
     # Passo 3 — NÃO frequenta escola
@@ -214,7 +214,7 @@ def _expr_anos_estudo() -> pl.Expr:
     regras.append(
         (
             nao_frequenta
-            & pl.col(COD_CURSO_FREQUENTOU).is_in(("1", "2", "3", "14", "15")),
+            & pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8).is_in(("1", "2", "3", "14", "15")),
             0,
         )
     )
@@ -222,28 +222,28 @@ def _expr_anos_estudo() -> pl.Expr:
     regras.append(
         (
             nao_frequenta
-            & (pl.col(COD_CURSO_FREQUENTOU) == "6")
-            & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "1"),
+            & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "6")
+            & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "1"),
             0,
         )
     )
 
     # EF 8 anos 1ª-4ª (curso_frequentou='4')
-    base_ef8_1a4 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "4")
+    base_ef8_1a4 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "4")
     regras.extend(
         _mapear_ano_serie(base_ef8_1a4, COD_ANO_SERIE_FREQUENTOU, {1: 1, 2: 2, 3: 3, 4: 4})
     )
-    regras.append((base_ef8_1a4 & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 1))
+    regras.append((base_ef8_1a4 & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 1))
 
     # EF 8 anos 5ª-8ª (curso_frequentou='5')
-    base_ef8_5a8 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "5")
+    base_ef8_5a8 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "5")
     regras.extend(
         _mapear_ano_serie(base_ef8_5a8, COD_ANO_SERIE_FREQUENTOU, {1: 5, 2: 6, 3: 7, 4: 8})
     )
-    regras.append((base_ef8_5a8 & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 8))
+    regras.append((base_ef8_5a8 & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 8))
 
     # EF Especial (curso_frequentou='7')
-    base_efesp = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "7")
+    base_efesp = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "7")
     regras.extend(
         _mapear_ano_serie(
             base_efesp,
@@ -251,49 +251,49 @@ def _expr_anos_estudo() -> pl.Expr:
             {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8},
         )
     )
-    regras.append((base_efesp & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 1))
+    regras.append((base_efesp & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 1))
 
     # EF 9 anos (curso_frequentou='6')
-    base_ef9 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "6")
+    base_ef9 = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "6")
     regras.extend(
         _mapear_ano_serie(
             base_ef9, COD_ANO_SERIE_FREQUENTOU, {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8}
         )
     )
-    regras.append((base_ef9 & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 8))
+    regras.append((base_ef9 & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 8))
 
     # EJA EF séries iniciais (curso_frequentou='10') → 0
     regras.append(
-        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "10"), 0)
+        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "10"), 0)
     )
 
     # EJA EF séries finais (curso_frequentou='11') → 8
     regras.append(
-        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "11"), 8)
+        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "11"), 8)
     )
 
     # Ensino Médio regular (curso_frequentou='8')
-    base_em = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "8")
+    base_em = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "8")
     regras.extend(
         _mapear_ano_serie(base_em, COD_ANO_SERIE_FREQUENTOU, {1: 9, 2: 10, 3: 11, 4: 11})
     )
-    regras.append((base_em & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 11))
+    regras.append((base_em & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 11))
 
     # Ensino Médio especial (curso_frequentou='9')
-    base_em_esp = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "9")
+    base_em_esp = nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "9")
     regras.extend(
         _mapear_ano_serie(base_em_esp, COD_ANO_SERIE_FREQUENTOU, {1: 9, 2: 10, 3: 11, 4: 11})
     )
-    regras.append((base_em_esp & (pl.col(COD_ANO_SERIE_FREQUENTOU) == "10"), 11))
+    regras.append((base_em_esp & (pl.col(COD_ANO_SERIE_FREQUENTOU).cast(pl.Utf8) == "10"), 11))
 
     # EM EJA (curso_frequentou='12') → 8
     regras.append(
-        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "12"), 8)
+        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "12"), 8)
     )
 
     # Superior (curso_frequentou='13') → 14
     regras.append(
-        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU) == "13"), 14)
+        (nao_frequenta & (pl.col(COD_CURSO_FREQUENTOU).cast(pl.Utf8) == "13"), 14)
     )
 
     return _construir_cadeia_when(regras)

@@ -69,13 +69,13 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
         lf.select(COLUNAS_NECESSARIAS)
         .pipe(preparar_datas_idade)
         .with_columns(
-            (idade.is_between(4, 6) & pl.col(IND_FREQUENTA_ESCOLA).is_in(FORA_ESCOLA))
+            (idade.is_between(4, 6) & pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(FORA_ESCOLA))
             .fill_null(False)
             .alias("_crianca_4_6_fora_escola"),
-            (idade.is_between(0, 6) & pl.col(IND_FREQUENTA_ESCOLA).is_in(FORA_ESCOLA))
+            (idade.is_between(0, 6) & pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(FORA_ESCOLA))
             .fill_null(False)
             .alias("_crianca_0_6_fora_escola"),
-            (idade.is_between(0, 6) & ~pl.col(_COD_PARENTESCO_RF).is_in(_FILHO_ENTEADO))
+            (idade.is_between(0, 6) & ~pl.col(_COD_PARENTESCO_RF).cast(pl.Utf8).is_in(_FILHO_ENTEADO))
             .fill_null(False)
             .alias("_crianca_0_6_nao_filho_rf"),
         )

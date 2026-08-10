@@ -119,8 +119,8 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
     anos_estudo = pl.col(ANOS_ESTUDO)
     adulto = idade.is_between(18, 59).fill_null(False)
     ocupado = (
-        (pl.col(_COD_TRABALHOU) == "1")
-        | ((pl.col(_COD_TRABALHOU) == "2") & (pl.col(_COD_AFASTADO) == "1"))
+        (pl.col(_COD_TRABALHOU).cast(pl.Utf8) == "1")
+        | ((pl.col(_COD_TRABALHOU).cast(pl.Utf8) == "2") & (pl.col(_COD_AFASTADO).cast(pl.Utf8) == "1"))
     ).fill_null(False)
 
     return (
@@ -136,7 +136,7 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
         )
         .with_columns(
             # TQA1: adulto analfabeto ou analfabeto funcional (≤ 3 anos estudo)
-            (adulto & ((pl.col(COD_SABE_LER_ESCREVER) == "2") | (anos_estudo <= 3)))
+            (adulto & ((pl.col(COD_SABE_LER_ESCREVER).cast(pl.Utf8) == "2") | (anos_estudo <= 3)))
             .fill_null(False)
             .alias("_tqa1"),
             # TQA2: adulto sem fundamental completo (< 8 anos estudo)
@@ -146,7 +146,7 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
             # TQA4: adulto ocupado (será negado no agg)
             (adulto & ocupado).fill_null(False).alias("_tqa4"),
             # TQA5: adulto ocupado no setor formal (será negado no agg)
-            (adulto & ocupado & pl.col(_COD_PRINCIPAL_TRAB).is_in(_SETOR_FORMAL))
+            (adulto & ocupado & pl.col(_COD_PRINCIPAL_TRAB).cast(pl.Utf8).is_in(_SETOR_FORMAL))
             .fill_null(False)
             .alias("_tqa5"),
             # TQA6: adulto ocupado com renda ≥ 1 SM (faixa ≥ 4)

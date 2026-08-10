@@ -4,9 +4,9 @@ Cada indicador do IVCAD é calculado a partir de uma ou mais colunas do
 Cadastro Único (CECAD 2.0). Este documento lista o mapeamento exato,
 extraído da source of truth em `src/ivcad/mapeamento.py`.
 
-> **Nota:** Todas as colunas no `.parquet` de entrada são `String`.
-> Operações numéricas exigem cast explícito (ex.: `.cast(pl.Int64)`).
-> Datas estão no formato `YYYY-MM-DD`.
+> **Nota:** As colunas de código (`d.cod_*`, `p.cod_*`, `d.marc_*`,
+> `p.marc_*`, `p.ind_*`) podem ser `String` ou inteiro — o IVCAD normaliza
+> automaticamente. Datas devem estar no formato `YYYY-MM-DD`.
 
 ## Legenda
 

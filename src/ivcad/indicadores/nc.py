@@ -75,8 +75,8 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
             (idade <= 12).fill_null(False).alias("_membro_ate_12"),
             idade.is_between(18, 59).fill_null(False).alias("_adulto_18_59"),
             (idade >= 60).fill_null(False).alias("_idoso_60"),
-            (pl.col(_COD_DEFICIENCIA) == "1").fill_null(False).alias("_deficiente"),
-            ((pl.col(_COD_SEXO) == "2") & idade.is_between(18, 59))
+            (pl.col(_COD_DEFICIENCIA).cast(pl.Utf8) == "1").fill_null(False).alias("_deficiente"),
+            ((pl.col(_COD_SEXO).cast(pl.Utf8) == "2") & idade.is_between(18, 59))
             .fill_null(False)
             .alias("_fem_adulto_18_59"),
         )

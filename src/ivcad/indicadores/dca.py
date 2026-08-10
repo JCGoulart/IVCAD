@@ -96,8 +96,8 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
     """Monta o pipeline lazy completo (projeção, IDADE, ANOS_ESTUDO, flags, agregação, índice)."""
     idade = pl.col(IDADE)
     anos_estudo = pl.col(ANOS_ESTUDO)
-    trabalhou_ou_afastado = (pl.col(_COD_TRABALHOU) == "1") | (
-        (pl.col(_COD_TRABALHOU) == "2") & (pl.col(_COD_AFASTADO) == "1")
+    trabalhou_ou_afastado = (pl.col(_COD_TRABALHOU).cast(pl.Utf8) == "1") | (
+        (pl.col(_COD_TRABALHOU).cast(pl.Utf8) == "2") & (pl.col(_COD_AFASTADO).cast(pl.Utf8) == "1")
     )
     return (
         lf.select(COLUNAS_NECESSARIAS)
@@ -105,23 +105,23 @@ def _construir(lf: pl.LazyFrame) -> pl.LazyFrame:
         .pipe(calcular_anos_estudo)
         .with_columns(
             (
-                ((idade < 16) & (pl.col(_IND_TRABALHO_INFANTIL) == "1"))
+                ((idade < 16) & (pl.col(_IND_TRABALHO_INFANTIL).cast(pl.Utf8) == "1"))
                 | (idade.is_between(10, 13) & trabalhou_ou_afastado)
                 | (
                     idade.is_between(14, 15)
                     & trabalhou_ou_afastado
-                    & ~pl.col(_COD_PRINCIPAL_TRAB).is_in(_ESTAGIARIO_APRENDIZ)
+                    & ~pl.col(_COD_PRINCIPAL_TRAB).cast(pl.Utf8).is_in(_ESTAGIARIO_APRENDIZ)
                 )
             )
             .fill_null(False)
             .alias("_menor_16_trabalhando"),
-            (idade.is_between(15, 17) & pl.col(IND_FREQUENTA_ESCOLA).is_in(FORA_ESCOLA))
+            (idade.is_between(15, 17) & pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(FORA_ESCOLA))
             .fill_null(False)
             .alias("_adolescente_15_17_fora_escola"),
-            (idade.is_between(7, 17) & pl.col(IND_FREQUENTA_ESCOLA).is_in(FORA_ESCOLA))
+            (idade.is_between(7, 17) & pl.col(IND_FREQUENTA_ESCOLA).cast(pl.Utf8).is_in(FORA_ESCOLA))
             .fill_null(False)
             .alias("_crianca_adolescente_7_17_fora_escola"),
-            (idade.is_between(10, 17) & (pl.col(COD_SABE_LER_ESCREVER) == "2"))
+            (idade.is_between(10, 17) & (pl.col(COD_SABE_LER_ESCREVER).cast(pl.Utf8) == "2"))
             .fill_null(False)
             .alias("_crianca_adolescente_10_17_analfabeto"),
             (idade.is_between(10, 17) & ((idade - (7 + anos_estudo)) > 2))

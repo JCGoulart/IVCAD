@@ -185,7 +185,7 @@ def _construir(
 
     # Flags por pessoa (d.* columns repeat per member; any() in agg is correct)
     lf = lf.with_columns(
-        ((pl.col(_MARC_PBF) == "0") & (pl.col("_renda_total") <= 0.0))
+        ((pl.col(_MARC_PBF).cast(pl.Utf8) == "0") & (pl.col("_renda_total") <= 0.0))
         .fill_null(False)
         .alias("_dr1"),
         (pl.col("_renda_media") <= _LINHA_POBREZA)
