@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ivcad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reimplementação independente da metodologia IVCAD (IN084) para CECAD 2.0"
 readme = "README.md"
 license = { text = "MIT" }

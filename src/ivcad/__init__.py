@@ -5,7 +5,7 @@ de cada família cadastrada no Cadastro Único, agregando 40 indicadores
 binários em 6 dimensões.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .ivcad import calcular
 

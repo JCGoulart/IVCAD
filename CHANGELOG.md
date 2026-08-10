@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.1] — 2026-08-10
+
+### Adicionado
+
+- Nova API pública `calcular_arquivo(caminho, pbf=None, bpc=None)` para
+  processar arquivos Parquet/CSV diretamente, em modo lazy (pouca memória).
+
+### Corrigido
+
+- Colunas de código passam a aceitar `String` ou inteiro (cast automático);
+  `d.marc_sit_rua` é derivada de `p.marc_sit_rua` quando a coluna de família
+  está ausente.
+- NIS normalizado para string antes do join com as folhas PBF/BPC.
+- CLI aceita extrações sem `d.marc_sit_rua` (nível família) quando
+  `p.marc_sit_rua` (nível pessoa) está presente.
+
 ## [0.1.0] — 2026-08-10
 
 Primeira versão pública da implementação do IVCAD para CECAD 2.0, incluindo:
