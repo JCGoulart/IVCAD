@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Ferramentas e estado local
+.codegraph
+.codegraph/
+.omo/
+.reasonix/
+.DS_Store
+Thumbs.db
+
+# Dados locais: nunca versionar bases do Cadastro Único ou folhas de pagamento
+raw/*
+synthetic_data/*
+results/
+outputs/
+*.parquet
+
+# Permite manter apenas instruções/placeholder nos diretórios de dados
+!raw/.gitkeep
+!synthetic_data/.gitkeep
