@@ -165,20 +165,21 @@ def _construir(
 ) -> pl.LazyFrame:
     """Monta o pipeline lazy completo (cast, joins PBF/BPC, agregação, indicadores, índice)."""
     lf = lf.select(COLUNAS_NECESSARIAS).with_columns(
+        pl.col(_NIS).cast(pl.Utf8).alias("_nis_cad"),
         pl.col(_RENDA_MEDIA).cast(pl.Float64, strict=False).alias("_renda_media"),
         pl.col(_RENDA_TOTAL).cast(pl.Float64, strict=False).fill_null(0.0).alias("_renda_total"),
     )
 
     # Join com PBF (DR2)
     if pbf_lf is not None:
-        lf = lf.join(pbf_lf, left_on=_NIS, right_on="_nis", how="left")
+        lf = lf.join(pbf_lf, left_on="_nis_cad", right_on="_nis", how="left")
         lf = lf.with_columns(pl.col("_pbf_valor").fill_null(0.0))
     else:
         lf = lf.with_columns(pl.lit(0.0).alias("_pbf_valor"))
 
     # Join com BPC (DR4)
     if bpc_lf is not None:
-        lf = lf.join(bpc_lf, left_on=_NIS, right_on="_nis", how="left")
+        lf = lf.join(bpc_lf, left_on="_nis_cad", right_on="_nis", how="left")
         lf = lf.with_columns(pl.col("_bpc_valor").fill_null(0.0))
     else:
         lf = lf.with_columns(pl.lit(0.0).alias("_bpc_valor"))
